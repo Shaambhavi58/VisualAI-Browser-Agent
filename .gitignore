@@ -15,3 +15,5 @@ coverage/
 *.log
 screenshots/
 uploads/
+
+*.db
