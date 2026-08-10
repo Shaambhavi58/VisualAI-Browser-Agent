@@ -142,3 +142,84 @@ chrome.runtime.onMessage.addListener(
     }
   }
 );
+
+const VISION_API_URL =
+  "http://127.0.0.1:8010/api/v1/vision/analyze";
+
+function isCapturableUrl(url) {
+  return (
+    typeof url === "string" &&
+    (url.startsWith("https://") || url.startsWith("http://"))
+  );
+}
+
+async function captureAndAnalyzeScreen() {
+  const [activeTab] = await chrome.tabs.query({
+    active: true,
+    currentWindow: true
+  });
+
+  if (!activeTab || !isCapturableUrl(activeTab.url)) {
+    throw new Error(
+      "Open a regular website before analyzing the screen."
+    );
+  }
+
+  const screenshotDataUrl = await chrome.tabs.captureVisibleTab(
+    activeTab.windowId,
+    {
+      format: "jpeg",
+      quality: 70
+    }
+  );
+
+  const response = await fetch(VISION_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-API-Key": API_KEY
+    },
+    body: JSON.stringify({
+      imageData: screenshotDataUrl,
+      pageUrl: activeTab.url,
+      pageTitle: activeTab.title || null,
+      capturedAt: new Date().toISOString()
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+
+    throw new Error(
+      `Vision backend returned ${response.status}: ${errorText}`
+    );
+  }
+
+  return response.json();
+}
+
+chrome.runtime.onMessage.addListener(
+  (message, sender, sendResponse) => {
+    if (message.type !== "CAPTURE_AND_ANALYZE") {
+      return;
+    }
+
+    captureAndAnalyzeScreen()
+      .then((analysis) => {
+        sendResponse({
+          success: true,
+          analysis
+        });
+      })
+      .catch((error) => {
+        console.error("Screen analysis failed:", error);
+
+        sendResponse({
+          success: false,
+          error: error.message
+        });
+      });
+
+    return true;
+  }
+);

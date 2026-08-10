@@ -1,7 +1,7 @@
 ﻿{
   "manifest_version": 3,
   "name": "VisualAI Browser Agent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A privacy-first visual AI agent for monitoring consented browser activity.",
   "permissions": [
     "storage",
@@ -9,6 +9,7 @@
     "activeTab"
   ],
   "host_permissions": [
+    "<all_urls>",
     "http://127.0.0.1:8010/*"
   ],
   "background": {

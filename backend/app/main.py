@@ -148,3 +148,25 @@ def list_activity_events(
         total=total,
         events=[serialize_event(event) for event in events],
     )
+
+
+from .schemas import ScreenAnalysisRequest, ScreenAnalysisResponse
+from .vision import analyze_browser_screen
+
+
+@app.post(
+    "/api/v1/vision/analyze",
+    response_model=ScreenAnalysisResponse,
+    dependencies=[Depends(verify_api_key)],
+    tags=["Vision AI"],
+)
+def analyze_screen(
+    payload: ScreenAnalysisRequest,
+) -> ScreenAnalysisResponse:
+    result = analyze_browser_screen(
+        image_data=payload.imageData,
+        page_url=str(payload.pageUrl),
+        page_title=payload.pageTitle,
+    )
+
+    return ScreenAnalysisResponse(**result)

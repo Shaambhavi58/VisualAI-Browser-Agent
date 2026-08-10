@@ -40,3 +40,26 @@ class ActivityEventList(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     database: str
+
+
+class ScreenAnalysisRequest(BaseModel):
+    imageData: str = Field(
+        min_length=100,
+        description="JPEG or PNG data URL",
+    )
+    pageUrl: HttpUrl
+    pageTitle: str | None = Field(
+        default=None,
+        max_length=500,
+    )
+    capturedAt: datetime
+
+
+class ScreenAnalysisResponse(BaseModel):
+    summary: str
+    activity: str
+    page_type: str
+    visible_elements: list[str]
+    sensitive_content_detected: bool
+    confidence: float = Field(ge=0, le=1)
+    model: str
