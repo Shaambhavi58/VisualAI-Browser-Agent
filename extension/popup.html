@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisualAI Agent</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <div class="logo">V</div>
+      <div>
+        <h1>VisualAI Agent</h1>
+        <p>Privacy-first activity intelligence</p>
+      </div>
+    </div>
+
+    <section class="status-card">
+      <div>
+        <span class="status-label">Monitoring status</span>
+        <strong id="statusText">Paused</strong>
+      </div>
+
+      <span id="statusDot" class="status-dot"></span>
+    </section>
+
+    <button id="toggleButton" type="button">Start monitoring</button>
+
+    <p class="privacy-note">
+      Passwords and sensitive field values are never recorded.
+    </p>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
