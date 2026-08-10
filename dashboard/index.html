@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisualAI Activity Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">V</span>
+      <div>
+        <strong>VisualAI</strong>
+        <small>Browser Intelligence</small>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-item active">Activity overview</button>
+      <button class="nav-item" id="refreshButton">Refresh data</button>
+    </nav>
+
+    <div class="privacy-card">
+      <strong>Privacy protected</strong>
+      <p>Form values and passwords are never captured.</p>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <div>
+        <p class="eyebrow">REAL-TIME BROWSER INTELLIGENCE</p>
+        <h1>Activity Dashboard</h1>
+        <p class="subtitle">
+          Monitor consented browser events and Visual AI activity.
+        </p>
+      </div>
+
+      <div class="connection-status">
+        <span id="connectionDot"></span>
+        <span id="connectionText">Connecting</span>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <article class="metric-card">
+        <span>Total events</span>
+        <strong id="totalEvents">0</strong>
+      </article>
+
+      <article class="metric-card">
+        <span>Page views</span>
+        <strong id="pageViews">0</strong>
+      </article>
+
+      <article class="metric-card">
+        <span>Clicks</span>
+        <strong id="clickEvents">0</strong>
+      </article>
+
+      <article class="metric-card">
+        <span>Scroll events</span>
+        <strong id="scrollEvents">0</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Recent browser activity</h2>
+          <p>Latest privacy-safe events received by the backend.</p>
+        </div>
+
+        <select id="eventFilter">
+          <option value="">All events</option>
+          <option value="page_view">Page views</option>
+          <option value="click">Clicks</option>
+          <option value="scroll">Scrolls</option>
+          <option value="form_interaction">Form interactions</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Page</th>
+              <th>Metadata</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="activityTable">
+            <tr>
+              <td colspan="4" class="empty-state">
+                Loading activity events...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
