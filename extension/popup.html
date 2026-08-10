@@ -21,14 +21,22 @@
         <span class="status-label">Monitoring status</span>
         <strong id="statusText">Paused</strong>
       </div>
-
       <span id="statusDot" class="status-dot"></span>
     </section>
 
-    <button id="toggleButton" type="button">Start monitoring</button>
+    <button id="toggleButton" type="button">
+      Start monitoring
+    </button>
+
+    <button id="analyzeButton" class="secondary" type="button">
+      Analyze current screen
+    </button>
+
+    <div id="analysisStatus" class="analysis-status" hidden></div>
 
     <p class="privacy-note">
-      Passwords and sensitive field values are never recorded.
+      Screen capture happens only when you click Analyze. Passwords and typed
+      field values are never included in activity events.
     </p>
   </main>
 

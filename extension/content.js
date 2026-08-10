@@ -161,3 +161,4 @@ document.addEventListener("visibilitychange", () => {
     document.hidden ? "page_hidden" : "page_visible"
   );
 });
+
