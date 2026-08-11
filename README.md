@@ -1,406 +1,363 @@
-﻿# VisualAI Browser Agent
+# VisualAI Browser Agent
 
 A privacy-first Chrome extension that monitors consented browser activity, captures the visible browser screen on demand, uses Gemini Vision to understand the user’s current activity, and stores structured events in a database.
 
+## Key Features
 
+- Chrome Extension Manifest V3
+- Explicit start, pause, and screen-analysis controls
+- Page-view, click, scroll, tab-visibility, and form-interaction tracking
+- No capture of typed form values or passwords
+- On-demand visible-tab screenshot capture
+- Gemini-powered multimodal screen understanding
+- FastAPI event-ingestion backend
+- SQLAlchemy database persistence
+- Offline local event queue with synchronization status
+- API-key-protected backend endpoints
+- Real-time activity analytics dashboard
+- Automated API and privacy tests
+- Preserved feature branches and merge commits
 
-\## Key Features
-
-
-
-\- Chrome Extension Manifest V3
-
-\- Explicit start, pause, and screen-analysis controls
-
-\- Page-view, click, scroll, tab-visibility, and form-interaction tracking
-
-\- No capture of typed form values or passwords
-
-\- On-demand visible-tab screenshot capture
-
-\- Gemini multimodal screen understanding
-
-\- FastAPI event-ingestion backend
-
-\- SQLAlchemy database persistence
-
-\- Offline local event queue with synchronization status
-
-\- API-key-protected backend endpoints
-
-\- Real-time activity analytics dashboard
-
-\- Automated API and privacy tests
-
-\- Preserved Git feature and merge history
-
-
-
-\## Architecture
-
-
+## Architecture
 
 ```mermaid
-
 flowchart LR
+    User["User consent"] --> Extension["Chrome extension"]
+    Extension --> Events["Activity collector"]
+    Extension --> Capture["Visible-tab capture"]
+    Events --> Local["Local fallback queue"]
+    Events --> API["FastAPI backend"]
+    Capture --> API
+    API --> Gemini["Gemini Vision"]
+    API --> Database["SQL database"]
+    Database --> Dashboard["Activity dashboard"]
+```
 
-&#x20;   User\["User consent"] --> Extension\["Chrome extension"]
+## Privacy Design
 
-&#x20;   Extension --> Events\["Activity collector"]
+The system is built around explicit consent and user control:
 
-&#x20;   Extension --> Capture\["Visible-tab capture"]
+- Monitoring is paused by default.
+- The user must explicitly start monitoring.
+- Screenshots are captured only after clicking **Analyze current screen**.
+- Passwords and entered form values are never recorded.
+- Form interactions store only safe metadata.
+- Screenshots are processed in memory and are not stored in the database.
+- Chrome internal pages are excluded from monitoring and capture.
+- Failed events remain in a local fallback queue.
+- Monitoring can be paused at any time.
 
-&#x20;   Events --> Local\["Local fallback queue"]
+> This project is intended for transparent, consent-based productivity and usability analysis. It must not be used for covert surveillance.
 
-&#x20;   Events --> API\["FastAPI backend"]
+## Activity Event Types
 
-&#x20;   Capture --> API
+| Event | Description |
+|---|---|
+| `page_view` | Records a newly loaded page |
+| `click` | Records a safe selector and element type |
+| `scroll` | Records a throttled scroll percentage |
+| `form_interaction` | Records interaction without the entered value |
+| `page_visible` | Records when a browser tab becomes visible |
+| `page_hidden` | Records when a browser tab becomes hidden |
 
-&#x20;   API --> Gemini\["Gemini Vision"]
+## Visual AI Output
 
-&#x20;   API --> Database\["SQL database"]
+The vision endpoint returns a structured result:
 
-&#x20;   Database --> Dashboard\["Activity dashboard"]
-
-
-
-
-
-\## Privacy Design
-
-
-
-Monitoring is paused by default.
-
-The user must explicitly start monitoring.
-
-Screenshots are captured only after clicking Analyze current screen.
-
-Passwords and entered form values are never recorded.
-
-Form interactions store only safe metadata.
-
-Screenshots are processed in memory and are not persisted.
-
-Chrome internal pages are excluded.
-
-Failed events remain in a local fallback queue.
-
-Monitoring can be paused at any time.
-
-This project is intended for transparent, consent-based analysis. It must not be used for covert surveillance.
-
-
-
-\## Activity Event Types
-
-
-
-| Event              | Description                                   |
-
-| ------------------ | --------------------------------------------- |
-
-| `page\_view`        | Records a newly loaded page                   |
-
-| `click`            | Records a safe selector and element type      |
-
-| `scroll`           | Records throttled scroll percentage           |
-
-| `form\_interaction` | Records interaction without the entered value |
-
-| `page\_visible`     | Records when a tab becomes visible            |
-
-| `page\_hidden`      | Records when a tab becomes hidden             |
-
-
-
-
-
-\## Visual AI Output
-
-
-
+```json
 {
-
-&#x20; "summary": "A Wikipedia article is visible.",
-
-&#x20; "activity": "Reading an informational article.",
-
-&#x20; "page\_type": "article",
-
-&#x20; "visible\_elements": \[
-
-&#x20;   "article heading",
-
-&#x20;   "navigation",
-
-&#x20;   "article content",
-
-&#x20;   "images"
-
-&#x20; ],
-
-&#x20; "sensitive\_content\_detected": false,
-
-&#x20; "confidence": 0.94,
-
-&#x20; "model": "gemini-3-flash-preview"
-
+  "summary": "A Wikipedia article about a geographic location is visible.",
+  "activity": "Reading an informational article.",
+  "page_type": "article",
+  "visible_elements": [
+    "article heading",
+    "navigation sidebar",
+    "article content",
+    "images"
+  ],
+  "sensitive_content_detected": false,
+  "confidence": 0.94,
+  "model": "gemini-3-flash-preview"
 }
+```
 
+## Technology Stack
 
-##Technology Stack
+### Chrome Extension
 
+- Chrome Extension Manifest V3
+- JavaScript
+- Chrome Tabs API
+- Chrome Storage API
+- `captureVisibleTab`
 
+### Backend
 
-**Chrome Extension**
+- Python
+- FastAPI
+- SQLAlchemy
+- Pydantic
+- SQLite for local development
+- PostgreSQL-compatible `DATABASE_URL`
+- Gemini multimodal API
 
-* Manifest V3
-* JavaScript
-* Chrome Tabs API
-* Chrome Storage API
-* captureVisibleTab
+### Dashboard
 
-**Backend**
+- HTML
+- CSS
+- JavaScript
+- Live FastAPI data
+- Automatic 15-second refresh
 
-* Python
-* FastAPI
-* SQLAlchemy
-* Pydantic
-* SQLite for local development
-* PostgreSQL-compatible DATABASE\_URL
-* Gemini multimodal API
+## Project Structure
 
-**Dashboard**
-
-* HTML
-* CSS
-* JavaScript
-* Live FastAPI data
-* Automatic 15-second refresh
-
-
-
-\## Project Structure
-
-
-
+```text
 VisualAI-Browser-Agent/
-
 ├── extension/
-
 │   ├── manifest.json
-
 │   ├── background.js
-
 │   ├── content.js
-
 │   ├── popup.html
-
 │   ├── popup.css
-
 │   └── popup.js
-
 ├── backend/
-
 │   ├── app/
-
+│   │   ├── __init__.py
 │   │   ├── main.py
-
 │   │   ├── database.py
-
 │   │   ├── models.py
-
 │   │   ├── schemas.py
-
 │   │   └── vision.py
-
 │   ├── tests/
-
-│   │   └── test\_api.py
-
+│   │   ├── __init__.py
+│   │   └── test_api.py
 │   ├── requirements.txt
-
 │   └── .env.example
-
 ├── dashboard/
-
 │   ├── index.html
-
 │   ├── styles.css
-
 │   └── app.js
-
+├── docs/
+├── .gitignore
 └── README.md
+```
 
 ## Local Setup
 
+### 1. Clone the repository
 
-
-1. Clone the repository
-
+```bash
 git clone https://github.com/Shaambhavi58/VisualAI-Browser-Agent.git
-
 cd VisualAI-Browser-Agent
+```
 
+### 2. Create the Python environment
 
-
-2\. Configure the backend
-
+```powershell
 cd backend
-
 python -m venv .venv
-
-.\\.venv\\Scripts\\Activate.ps1
-
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
+If PowerShell blocks activation:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Configure environment variables
+
+Create the private environment file:
+
+```powershell
 Copy-Item .env.example .env
+```
 
-Update backend/.env:
-DATABASE\_URL=sqlite:///./visualai.db
+Update `backend/.env`:
 
-API\_KEY=visualai-development-key
+```env
+DATABASE_URL=sqlite:///./visualai.db
+API_KEY=visualai-development-key
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_VISION_MODEL=gemini-3-flash-preview
+```
 
-GEMINI\_API\_KEY=your-gemini-api-key
+Create a Gemini API key using Google AI Studio.
 
-GEMINI\_VISION\_MODEL=gemini-3-flash-preview
-Never commit .env.
+Never commit `.env` or expose the Gemini API key in the Chrome extension.
 
+### 4. Start FastAPI
 
-3.Start FastAPI
-.\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8010 --env-file .env
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8010 --env-file .env
+```
 
-API Documentation
+Backend health check:
+
+```text
+http://127.0.0.1:8010/health
+```
+
+Interactive API documentation:
+
+```text
 http://127.0.0.1:8010/docs
+```
 
+### 5. Load the Chrome extension
 
-4.Load the Chrome extension
+1. Open `chrome://extensions`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the repository’s `extension` folder.
+5. Pin **VisualAI Browser Agent**.
+6. Open a regular `http://` or `https://` website.
+7. Click **Start monitoring** to record consented activities.
+8. Click **Analyze current screen** for visual analysis.
 
-* Open chrome://extensions.
-* Enable Developer mode.
-* Click Load unpacked.
-* Select the repository’s extension folder.
-* Pin VisualAI Browser Agent.
-* Open a regular website.
-* Start monitoring or click Analyze current screen.
+Chrome internal pages such as `chrome://extensions` cannot be monitored.
 
+### 6. Start the activity dashboard
 
+Open another PowerShell window:
 
-5\. Start the dashboard
-
+```powershell
 cd dashboard
-
 python -m http.server 3001
+```
 
 Open:
 
+```text
 http://127.0.0.1:3001
+```
 
+The dashboard displays:
 
+- Backend connection status
+- Total recorded events
+- Page-view count
+- Click count
+- Scroll-event count
+- Recent activities
+- Event-type filtering
+- Automatic refresh every 15 seconds
 
-\##API Endpoints
+## API Endpoints
 
-
-| Method | Endpoint                 | Purpose                        |
-
-| ------ | ------------------------ | ------------------------------ |
-
-| `GET`  | `/health`                | Check API and database health  |
-
-| `POST` | `/api/v1/events`         | Store an activity event        |
-
-| `GET`  | `/api/v1/events`         | List and filter events         |
-
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/` | API information |
+| `GET` | `/health` | Check API and database health |
+| `POST` | `/api/v1/events` | Store an activity event |
+| `GET` | `/api/v1/events` | List, paginate, and filter events |
 | `POST` | `/api/v1/vision/analyze` | Analyze a consented screenshot |
-
-
 
 Protected endpoints require:
 
-
-
+```http
 X-API-Key: visualai-development-key
+```
 
+The default API key is for local demonstration only. Production deployments should use user authentication, short-lived tokens, key rotation, HTTPS, and rate limiting.
 
+## Example Activity Event
 
-The default key is for local demonstration only. Production deployments should use user authentication, key rotation, HTTPS, and rate limiting.
+```json
+{
+  "eventType": "scroll",
+  "pageUrl": "https://en.wikipedia.org/wiki/Artificial_intelligence",
+  "pageTitle": "Artificial intelligence - Wikipedia",
+  "timestamp": "2026-08-11T10:00:00Z",
+  "tabId": 12,
+  "metadata": {
+    "scrollPercentage": 52
+  }
+}
+```
 
+## Offline Synchronization
 
+Every event is first saved to Chrome local storage.
 
-\## Run Tests
+- New events initially receive the `pending` status.
+- Successfully uploaded events receive the `synced` status.
+- If FastAPI is unavailable, the event remains locally available.
+- Local storage is limited to the latest 500 events.
 
+This prevents temporary backend failures from immediately discarding browser activity.
 
-
-cd backend
-
-.\\.venv\\Scripts\\python.exe -m pytest -v
-
-
-
-Tests validate:
-
-* Backend and database health
-* API-key protection
-* Event persistence
-* Event-type filtering
-* Privacy-safe form interactions
-
-
-
-\##Git History
-
-
-
-Development uses independent feature branches and explicit merge commits. Merge commits are intentionally preserved and must not be squashed.
-
-git log --oneline --graph --decorate --all
-
-
-
-\##Intended Use Cases
-
-
-
-* Personal productivity analytics
-* Consented usability studies
-* Accessibility research
-* Browser workflow understanding
-* Support-session diagnostics
-* AI-assisted browsing summaries
-
-
-
-\##Limitations
-
-* Backend and dashboard URLs are configured for local development.
-* Gemini free-tier quotas and availability may vary.
-* Screenshots contain only the visible tab viewport.
-* Chrome internal pages cannot be monitored.
-* Production deployment requires stronger authentication and database migrations.
-
-
-
-\##License
-
-Provided for evaluation and educational use.
-
-'@ | Set-Content -Encoding UTF8 README.md
-
-
-
-Verify it:
+## Run Tests
 
 ```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+```
 
-Get-Content README.md -TotalCount 15
+The automated tests validate:
 
+- Backend health
+- Database connectivity
+- API-key protection
+- Event persistence
+- Event-type filtering
+- Privacy-safe form interaction handling
+- Password values are not required or stored
 
+## Git History
 
+Development uses independent feature branches and explicit merge commits.
 
+```bash
+git log --oneline --graph --decorate --all
+```
 
+The repository intentionally preserves the complete history. Merge commits must not be squashed.
 
+Major feature branches include:
 
+- `feature/chrome-extension`
+- `feature/backend-api`
+- `feature/backend-sync`
+- `feature/visual-ai`
+- `feature/activity-dashboard`
+- `feature/automated-tests`
+- `feature/documentation`
 
+## Intended Use Cases
 
+- Personal productivity analytics
+- Consented usability studies
+- Accessibility research
+- Browser workflow understanding
+- Customer-support session diagnostics
+- AI-assisted browsing summaries
+- Navigation and interaction analysis
 
+## Security Notes
+
+- Never commit `.env`.
+- Never place Gemini credentials inside extension source code.
+- The local development API key must be replaced in production.
+- Use HTTPS for deployed environments.
+- Add authenticated users and tenant isolation before production use.
+- Apply request-size limits and rate limiting.
+- Configure retention and deletion policies for activity data.
+- Request only the minimum necessary Chrome permissions.
+
+## Limitations
+
+- Backend and dashboard URLs are configured for local development.
+- Gemini free-tier quotas and availability may vary.
+- Screenshots contain only the visible tab viewport.
+- Screenshot analysis requires explicit user action.
+- Chrome internal pages cannot be monitored.
+- SQLite is intended for local demonstration.
+- Production deployment requires database migrations and stronger authentication.
+
+## License
+
+This project is provided for evaluation and educational use.
